@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Management | Direct Agent DSA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebarNav"></aside>
+    <div class="main-content">
+        <header class="topbar" id="topbarNav"></header>
+        <main class="page-body">
+            <div class="card card-panel mb-4">
+                <div class="card-body">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Search Customers</label>
+                            <input type="text" class="form-control" id="searchKeyword" placeholder="Name, email, phone, code, or city...">
+                        </div>
+                        <div class="col-md-6 d-flex gap-2">
+                            <button class="btn btn-primary" onclick="loadCustomers()"><i class="bi bi-search me-1"></i>Search</button>
+                            <button class="btn btn-navy ms-auto" onclick="openCreateModal()"><i class="bi bi-person-plus me-1"></i>Add Customer</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-panel">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Customer Name</th>
+                            <th>Contact</th>
+                            <th>Employment</th>
+                            <th>Monthly Income</th>
+                            <th>Assigned Agent</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody id="customersBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Customer Modal -->
+<div class="modal fade" id="customerModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="customerForm">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold" id="custModalTitle">Add Customer</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="custId">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Full Name *</label>
+                            <input type="text" class="form-control" id="cFullName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Email *</label>
+                            <input type="email" class="form-control" id="cEmail" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Phone *</label>
+                            <input type="text" class="form-control" id="cPhone" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Date of Birth</label>
+                            <input type="date" class="form-control" id="cDob">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Portal Password <small class="text-muted">(optional; defaults to Customer@123)</small></label>
+                            <input type="password" class="form-control" id="cPassword" minlength="6">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Demo ID Reference</label>
+                            <input type="text" class="form-control" id="cIdRef" placeholder="DEMO-ID-1099">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Address</label>
+                            <input type="text" class="form-control" id="cAddress">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">City</label>
+                            <input type="text" class="form-control" id="cCity">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">State</label>
+                            <input type="text" class="form-control" id="cState">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Pincode</label>
+                            <input type="text" class="form-control" id="cPincode">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Employment Type *</label>
+                            <select class="form-select" id="cEmpType">
+                                <option value="SALARIED">SALARIED</option>
+                                <option value="SELF_EMPLOYED">SELF_EMPLOYED</option>
+                                <option value="BUSINESS">BUSINESS</option>
+                                <option value="STUDENT">STUDENT</option>
+                                <option value="RETIRED">RETIRED</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Employer / Business</label>
+                            <input type="text" class="form-control" id="cEmployer">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Monthly Income (₹)</label>
+                            <input type="number" class="form-control" id="cIncome" min="0" value="50000">
+                        </div>
+                        <div class="col-md-12" id="agentAssignWrap" style="display:none;">
+                            <label class="form-label fw-semibold">Assign DSA Agent</label>
+                            <select class="form-select" id="cAgentId"><option value="">-- Unassigned --</option></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-navy">Save Customer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+    const currentUser = DSA.requireAuth(["ADMIN", "AGENT"]);
+    DSA.renderShell("customers", "Customer Management");
+    const customerModal = new bootstrap.Modal(document.getElementById("customerModal"));
+    let cachedCustomers = [];
+
+    async function loadAgentDropdown() {
+        if (currentUser.role !== "ADMIN") return;
+        document.getElementById("agentAssignWrap").style.display = "block";
+        const agents = await DSA.api("/api/agents");
+        const sel = document.getElementById("cAgentId");
+        sel.innerHTML = `<option value="">-- Unassigned --</option>` +
+            agents.map(a => `<option value="${a.id}">${DSA.escapeHtml(a.agentCode)} - ${DSA.escapeHtml(a.fullName)}</option>`).join("");
+    }
+
+    async function loadCustomers() {
+        try {
+            const kw = encodeURIComponent(document.getElementById("searchKeyword").value.trim());
+            cachedCustomers = await DSA.api(`/api/customers?keyword=${kw}`);
+            const tbody = document.getElementById("customersBody");
+            if (cachedCustomers.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No customers found.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = cachedCustomers.map(c => `
+                <tr>
+                    <td class="fw-semibold">${DSA.escapeHtml(c.customerCode)}</td>
+                    <td>${DSA.escapeHtml(c.fullName)}<div class="small text-muted">${DSA.escapeHtml(c.city || "")}</div></td>
+                    <td><div>${DSA.escapeHtml(c.email)}</div><small class="text-muted">${DSA.escapeHtml(c.phone)}</small></td>
+                    <td><div>${DSA.escapeHtml(c.employmentType)}</div><small class="text-muted">${DSA.escapeHtml(c.employerName || "—")}</small></td>
+                    <td class="fw-semibold">${DSA.formatCurrency(c.monthlyIncome)}</td>
+                    <td>${DSA.escapeHtml(c.agentName || "Direct")}</td>
+                    <td>
+                        <a href="/add-application.html?customerId=${c.id}" class="btn btn-sm btn-outline-success me-1" title="Apply Loan"><i class="bi bi-file-earmark-plus"></i></a>
+                        <button class="btn btn-sm btn-outline-primary me-1" onclick="openEditModal(${c.id})"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-sm btn-outline-danger" onclick="deleteCustomer(${c.id})"><i class="bi bi-trash"></i></button>
+                    </td>
+                </tr>`).join("");
+        } catch (err) {
+            DSA.showToast(err.message, "danger");
+        }
+    }
+
+    function openCreateModal() {
+        document.getElementById("custModalTitle").textContent = "Add New Customer";
+        document.getElementById("custId").value = "";
+        document.getElementById("customerForm").reset();
+        customerModal.show();
+    }
+
+    function openEditModal(id) {
+        const c = cachedCustomers.find(x => x.id === id);
+        if (!c) return;
+        document.getElementById("custModalTitle").textContent = "Edit Customer — " + c.customerCode;
+        document.getElementById("custId").value = c.id;
+        document.getElementById("cFullName").value = c.fullName;
+        document.getElementById("cEmail").value = c.email;
+        document.getElementById("cPhone").value = c.phone;
+        document.getElementById("cDob").value = c.dateOfBirth || "";
+        document.getElementById("cPassword").value = "";
+        document.getElementById("cIdRef").value = c.idDocumentRef || "";
+        document.getElementById("cAddress").value = c.address || "";
+        document.getElementById("cCity").value = c.city || "";
+        document.getElementById("cState").value = c.state || "";
+        document.getElementById("cPincode").value = c.pincode || "";
+        document.getElementById("cEmpType").value = c.employmentType || "SALARIED";
+        document.getElementById("cEmployer").value = c.employerName || "";
+        document.getElementById("cIncome").value = c.monthlyIncome ?? 0;
+        if (currentUser.role === "ADMIN") {
+            document.getElementById("cAgentId").value = c.agentId || "";
+        }
+        customerModal.show();
+    }
+
+    document.getElementById("customerForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("custId").value;
+        const payload = {
+            fullName: document.getElementById("cFullName").value,
+            email: document.getElementById("cEmail").value,
+            password: document.getElementById("cPassword").value || null,
+            phone: document.getElementById("cPhone").value,
+            dateOfBirth: document.getElementById("cDob").value || null,
+            idDocumentRef: document.getElementById("cIdRef").value,
+            address: document.getElementById("cAddress").value,
+            city: document.getElementById("cCity").value,
+            state: document.getElementById("cState").value,
+            pincode: document.getElementById("cPincode").value,
+            employmentType: document.getElementById("cEmpType").value,
+            employerName: document.getElementById("cEmployer").value,
+            monthlyIncome: Number(document.getElementById("cIncome").value || 0),
+            agentId: currentUser.role === "ADMIN" && document.getElementById("cAgentId").value
+                ? Number(document.getElementById("cAgentId").value) : null
+        };
+        try {
+            if (!id) {
+                await DSA.api("/api/customers", { method: "POST", body: JSON.stringify(payload) });
+                DSA.showToast("Customer added successfully");
+            } else {
+                await DSA.api(`/api/customers/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+                DSA.showToast("Customer updated successfully");
+            }
+            customerModal.hide();
+            loadCustomers();
+        } catch (err) {
+            DSA.showToast(err.message, "danger");
+        }
+    });
+
+    async function deleteCustomer(id) {
+        if (!confirm("Delete this customer?")) return;
+        try {
+            await DSA.api(`/api/customers/${id}`, { method: "DELETE" });
+            DSA.showToast("Customer deleted");
+            loadCustomers();
+        } catch (err) {
+            DSA.showToast(err.message, "danger");
+        }
+    }
+
+    loadAgentDropdown().then(loadCustomers);
+</script>
+</body>
+</html>

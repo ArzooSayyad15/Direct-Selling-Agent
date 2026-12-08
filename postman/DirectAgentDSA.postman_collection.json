@@ -1,0 +1,325 @@
+{
+  "info": {
+    "name": "Direct Agent DSA - Bank Loan Service Management System",
+    "description": "Complete REST API collection for Admin, DSA Agent, Customer, Loan Product, Loan Application, Document, Commission, and Dashboard modules.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Admin Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) { pm.collectionVariables.set('token', json.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"Admin@123\",\n  \"role\": \"ADMIN\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          },
+          "response": [
+            {
+              "name": "Admin Login Success (200 OK)",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"token\": \"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...\",\n  \"tokenType\": \"Bearer\",\n  \"userId\": 1,\n  \"username\": \"admin\",\n  \"fullName\": \"Vikramaditya Rao\",\n  \"email\": \"admin@directagentdsa.demo\",\n  \"role\": \"ADMIN\",\n  \"code\": \"ADM-001\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Agent Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json.token) { pm.collectionVariables.set('token', json.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"rohan.agent@directagentdsa.demo\",\n  \"password\": \"Agent@123\",\n  \"role\": \"AGENT\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/agent/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "agent", "login"] }
+          }
+        },
+        {
+          "name": "Agent Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Karan Malhotra\",\n  \"email\": \"karan.agent@directagentdsa.demo\",\n  \"password\": \"Agent@123\",\n  \"phone\": \"9811100099\",\n  \"city\": \"Delhi\",\n  \"state\": \"Delhi\",\n  \"branchName\": \"Connaught Place Branch\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/agent/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "agent", "register"] }
+          }
+        },
+        {
+          "name": "Customer Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Sanya Kapoor\",\n  \"email\": \"sanya.customer@directagentdsa.demo\",\n  \"password\": \"Customer@123\",\n  \"phone\": \"9822200099\",\n  \"employmentType\": \"SALARIED\",\n  \"employerName\": \"FinEdge Labs\",\n  \"monthlyIncome\": 72000,\n  \"city\": \"Pune\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/customer/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "customer", "register"] }
+          }
+        },
+        {
+          "name": "Current User Profile (/me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Agents",
+      "item": [
+        {
+          "name": "List Agents (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/agents", "host": ["{{baseUrl}}"], "path": ["api", "agents"] }
+          }
+        },
+        {
+          "name": "Create Agent (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Vikram Singh\",\n  \"email\": \"vikram.agent@directagentdsa.demo\",\n  \"password\": \"Agent@123\",\n  \"phone\": \"9811100088\",\n  \"city\": \"Jaipur\",\n  \"state\": \"Rajasthan\",\n  \"branchName\": \"MI Road Branch\",\n  \"commissionRate\": 1.65\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/agents", "host": ["{{baseUrl}}"], "path": ["api", "agents"] }
+          }
+        },
+        {
+          "name": "Update Agent",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Rohan Kulkarni\",\n  \"phone\": \"9811100001\",\n  \"city\": \"Pune\",\n  \"state\": \"Maharashtra\",\n  \"branchName\": \"Pune Central Branch\",\n  \"commissionRate\": 1.80,\n  \"status\": \"ACTIVE\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/agents/1", "host": ["{{baseUrl}}"], "path": ["api", "agents", "1"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Customers",
+      "item": [
+        {
+          "name": "Search Customers",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/customers?keyword=Aarav", "host": ["{{baseUrl}}"], "path": ["api", "customers"], "query": [{ "key": "keyword", "value": "Aarav" }] }
+          }
+        },
+        {
+          "name": "Create Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Riya Menon\",\n  \"email\": \"riya.customer@directagentdsa.demo\",\n  \"phone\": \"9822200077\",\n  \"city\": \"Kochi\",\n  \"state\": \"Kerala\",\n  \"pincode\": \"682001\",\n  \"idDocumentRef\": \"DEMO-ID-1077\",\n  \"employmentType\": \"SALARIED\",\n  \"employerName\": \"Marine Tech Solutions\",\n  \"monthlyIncome\": 90000,\n  \"agentId\": 1\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/customers", "host": ["{{baseUrl}}"], "path": ["api", "customers"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Loan Products",
+      "item": [
+        {
+          "name": "List Loan Products",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/loan-products", "host": ["{{baseUrl}}"], "path": ["api", "loan-products"] }
+          }
+        },
+        {
+          "name": "Create Loan Product (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"loanName\": \"Gold Loan\",\n  \"category\": \"Secured\",\n  \"description\": \"Quick loan against gold ornaments for short-term liquidity.\",\n  \"minAmount\": 25000,\n  \"maxAmount\": 5000000,\n  \"interestRate\": 9.10,\n  \"minTenureMonths\": 6,\n  \"maxTenureMonths\": 36,\n  \"processingFeePercent\": 0.50,\n  \"eligibilityCriteria\": \"Age 21+ with eligible gold collateral.\",\n  \"commissionPercentage\": 1.20,\n  \"active\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/loan-products", "host": ["{{baseUrl}}"], "path": ["api", "loan-products"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Loan Applications",
+      "item": [
+        {
+          "name": "List / Filter Applications",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/applications?status=SUBMITTED", "host": ["{{baseUrl}}"], "path": ["api", "applications"], "query": [{ "key": "status", "value": "SUBMITTED" }] }
+          }
+        },
+        {
+          "name": "Create Loan Application",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": 1,\n  \"agentId\": 1,\n  \"loanProductId\": 1,\n  \"requestedAmount\": 500000,\n  \"tenureMonths\": 36,\n  \"purpose\": \"Medical & family expenses\",\n  \"remarks\": \"Submitted with salary slips\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/applications", "host": ["{{baseUrl}}"], "path": ["api", "applications"] }
+          }
+        },
+        {
+          "name": "Update Application Status (Approve / Disburse)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"APPROVED\",\n  \"remarks\": \"Credit score & income verified by Admin\",\n  \"agentId\": 1\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/applications/6/status", "host": ["{{baseUrl}}"], "path": ["api", "applications", "6", "status"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Documents",
+      "item": [
+        {
+          "name": "List Documents",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/documents", "host": ["{{baseUrl}}"], "path": ["api", "documents"] }
+          }
+        },
+        {
+          "name": "Upload Demo Document",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "applicationId", "value": "1", "type": "text" },
+                { "key": "documentType", "value": "IDENTITY_PROOF", "type": "text" },
+                { "key": "file", "type": "file", "src": "" }
+              ]
+            },
+            "url": { "raw": "{{baseUrl}}/api/documents/upload", "host": ["{{baseUrl}}"], "path": ["api", "documents", "upload"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Commissions & Dashboard",
+      "item": [
+        {
+          "name": "List Commissions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/commissions", "host": ["{{baseUrl}}"], "path": ["api", "commissions"] }
+          }
+        },
+        {
+          "name": "Agent Commission Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/commissions/summary", "host": ["{{baseUrl}}"], "path": ["api", "commissions", "summary"] }
+          }
+        },
+        {
+          "name": "Mark Commission Paid (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": { "mode": "raw", "raw": "{ \"remarks\": \"Paid via NEFT demo batch\" }" },
+            "url": { "raw": "{{baseUrl}}/api/commissions/2/pay", "host": ["{{baseUrl}}"], "path": ["api", "commissions", "2", "pay"] }
+          }
+        },
+        {
+          "name": "Admin Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/dashboard/admin", "host": ["{{baseUrl}}"], "path": ["api", "dashboard", "admin"] }
+          }
+        },
+        {
+          "name": "Admin Reports Summary",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/reports/summary", "host": ["{{baseUrl}}"], "path": ["api", "reports", "summary"] }
+          }
+        }
+      ]
+    }
+  ]
+}

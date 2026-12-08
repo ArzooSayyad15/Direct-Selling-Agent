@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Management | Direct Agent DSA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebarNav"></aside>
+    <div class="main-content">
+        <header class="topbar" id="topbarNav"></header>
+        <main class="page-body">
+            <!-- Upload Card -->
+            <div class="card card-panel mb-4">
+                <div class="card-header"><i class="bi bi-cloud-arrow-up me-2 text-primary"></i>Upload Demonstration Document</div>
+                <div class="card-body">
+                    <div class="alert alert-info py-2 small">
+                        <i class="bi bi-shield-exclamation me-1"></i> Academic Demo Notice: Upload fictional demonstration files only (PDF, PNG, JPG, TXT, DOC, DOCX; max 5 MB). Do not upload real PAN, Aadhaar, or sensitive financial records.
+                    </div>
+                    <form id="docUploadForm" class="row g-3 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Loan Application *</label>
+                            <select class="form-select" id="docAppId" required></select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Document Type *</label>
+                            <select class="form-select" id="docType" required>
+                                <option value="IDENTITY_PROOF">IDENTITY_PROOF</option>
+                                <option value="ADDRESS_PROOF">ADDRESS_PROOF</option>
+                                <option value="INCOME_PROOF">INCOME_PROOF</option>
+                                <option value="BANK_STATEMENT">BANK_STATEMENT</option>
+                                <option value="PROPERTY_DOCS">PROPERTY_DOCS</option>
+                                <option value="EDUCATION_DOCS">EDUCATION_DOCS</option>
+                                <option value="BUSINESS_DOCS">BUSINESS_DOCS</option>
+                                <option value="OTHER">OTHER</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Select File *</label>
+                            <input type="file" class="form-control" id="docFile" required>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-navy w-100"><i class="bi bi-upload me-1"></i>Upload</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Documents Table -->
+            <div class="card card-panel">
+                <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <span><i class="bi bi-folder2-open me-2 text-primary"></i>Uploaded Documents</span>
+                    <div class="d-flex gap-2">
+                        <select class="form-select form-select-sm" id="filterAppId" onchange="loadDocuments()" style="min-width:220px;">
+                            <option value="">All Applications</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Application</th>
+                            <th>Customer</th>
+                            <th>Document Type</th>
+                            <th>File Name</th>
+                            <th>Size</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody id="docsBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+    const currentUser = DSA.requireAuth(["ADMIN", "AGENT", "CUSTOMER"]);
+    DSA.renderShell("documents", "Document Management");
+
+    async function loadAppDropdowns() {
+        const apps = await DSA.api("/api/applications");
+        const opts = apps.map(a => `<option value="${a.id}">${DSA.escapeHtml(a.applicationNumber)} — ${DSA.escapeHtml(a.customerName)}</option>`).join("");
+        document.getElementById("docAppId").innerHTML = opts || `<option value="">No applications available</option>`;
+        document.getElementById("filterAppId").innerHTML = `<option value="">All Applications</option>` + opts;
+    }
+
+    async function loadDocuments() {
+        try {
+            const appId = document.getElementById("filterAppId").value;
+            const url = appId ? `/api/documents?applicationId=${appId}` : "/api/documents";
+            const docs = await DSA.api(url);
+            const tbody = document.getElementById("docsBody");
+            if (docs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="text-center py-4 text-muted">No documents found.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = docs.map(d => `
+                <tr>
+                    <td class="fw-semibold"><a href="/application-details.html?id=${d.loanApplicationId}">${DSA.escapeHtml(d.applicationNumber)}</a></td>
+                    <td>${DSA.escapeHtml(d.customerName)}</td>
+                    <td><small class="fw-semibold">${DSA.escapeHtml(d.documentType)}</small></td>
+                    <td>${DSA.escapeHtml(d.fileName)}<div class="small text-muted">By ${DSA.escapeHtml(d.uploadedBy || "—")}</div></td>
+                    <td>${(d.fileSize / 1024).toFixed(1)} KB</td>
+                    <td>${DSA.statusBadge(d.verificationStatus)}</td>
+                    <td>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-primary" onclick="downloadDoc(${d.id}, '${DSA.escapeHtml(d.fileName)}')" title="Download"><i class="bi bi-download"></i></button>
+                            ${currentUser.role !== "CUSTOMER" ? `
+                                <button class="btn btn-outline-success" onclick="verifyDoc(${d.id}, 'VERIFIED')" title="Verify"><i class="bi bi-check-lg"></i></button>
+                                <button class="btn btn-outline-warning" onclick="verifyDoc(${d.id}, 'REJECTED')" title="Reject"><i class="bi bi-x-lg"></i></button>
+                            ` : ""}
+                            <button class="btn btn-outline-danger" onclick="deleteDoc(${d.id})" title="Delete"><i class="bi bi-trash"></i></button>
+                        </div>
+                    </td>
+                </tr>`).join("");
+        } catch (err) {
+            DSA.showToast(err.message, "danger");
+        }
+    }
+
+    document.getElementById("docUploadForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const file = document.getElementById("docFile").files[0];
+        if (!file) return;
+        if (file.size > 5 * 1024 * 1024) {
+            DSA.showToast("File exceeds 5 MB limit", "danger");
+            return;
+        }
+        const fd = new FormData();
+        fd.append("applicationId", document.getElementById("docAppId").value);
+        fd.append("documentType", document.getElementById("docType").value);
+        fd.append("file", file);
+        try {
+            await DSA.api("/api/documents/upload", { method: "POST", body: fd });
+            DSA.showToast("Document uploaded successfully");
+            document.getElementById("docFile").value = "";
+            loadDocuments();
+        } catch (err) {
+            DSA.showToast(err.message, "danger");
+        }
+    });
+
+    async function verifyDoc(id, status) {
+        try {
+            await DSA.api(`/api/documents/${id}/verify`, {
+                method: "PATCH",
+                body: JSON.stringify({ verificationStatus: status })
+            });
+            DSA.showToast("Document marked " + status);
+            loadDocuments();
+        } catch (err) {
+            DSA.showToast(err.message, "danger");
+        }
+    }
+
+    async function downloadDoc(id, fileName) {
+        try {
+            const res = await fetch(`/api/documents/${id}/download`, {
+                headers: { "Authorization": "Bearer " + DSA.getToken() }
+            });
+            if (!res.ok) throw new Error("Sample metadata record — upload a new demo file to download binary content.");
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = fileName;
+            a.click();
+            URL.revokeObjectURL(url);
+        } catch (err) {
+            DSA.showToast(err.message, "warning");
+        }
+    }
+
+    async function deleteDoc(id) {
+        if (!confirm("Delete this document?")) return;
+        try {
+            await DSA.api(`/api/documents/${id}`, { method: "DELETE" });
+            DSA.showToast("Document deleted");
+            loadDocuments();
+        } catch (err) {
+            DSA.showToast(err.message, "danger");
+        }
+    }
+
+    loadAppDropdowns().then(loadDocuments);
+</script>
+</body>
+</html>

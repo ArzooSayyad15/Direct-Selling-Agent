@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Direct Agent DSA - Bank Loan Service Management System</title>
+    <script>
+        const token = localStorage.getItem("dsa_jwt_token");
+        const rawUser = localStorage.getItem("dsa_user_info");
+        if (token && rawUser) {
+            try {
+                const u = JSON.parse(rawUser);
+                if (u.role === "ADMIN") window.location.replace("/admin-dashboard.html");
+                else if (u.role === "AGENT") window.location.replace("/agent-dashboard.html");
+                else window.location.replace("/customer-dashboard.html");
+            } catch {
+                window.location.replace("/login.html");
+            }
+        } else {
+            window.location.replace("/login.html");
+        }
+    </script>
+</head>
+<body></body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Portal | Direct Agent DSA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebarNav"></aside>
+    <div class="main-content">
+        <header class="topbar" id="topbarNav"></header>
+        <main class="page-body">
+            <div class="row g-3 mb-4" id="custKpiRow"></div>
+
+            <div class="row g-4">
+                <!-- Customer Profile Form -->
+                <div class="col-lg-5">
+                    <div class="card card-panel">
+                        <div class="card-header"><i class="bi bi-person-lines-fill me-2 text-primary"></i>My Profile &amp; Employment Details</div>
+                        <div class="card-body">
+                            <form id="custProfileForm">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label small fw-semibold">Full Name</label>
+                                        <input type="text" class="form-control" id="pFullName" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Email</label>
+                                        <input type="email" class="form-control" id="pEmail" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Phone</label>
+                                        <input type="text" class="form-control" id="pPhone" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Date of Birth</label>
+                                        <input type="date" class="form-control" id="pDob">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Demo ID Reference</label>
+                                        <input type="text" class="form-control" id="pIdRef" placeholder="DEMO-ID-XXXX">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-semibold">Address</label>
+                                        <input type="text" class="form-control" id="pAddress">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">City</label>
+                                        <input type="text" class="form-control" id="pCity">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">State</label>
+                                        <input type="text" class="form-control" id="pState">
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label small fw-semibold">Pincode</label>
+                                        <input type="text" class="form-control" id="pPincode">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Employment Type</label>
+                                        <select class="form-select" id="pEmpType">
+                                            <option value="SALARIED">Salaried</option>
+                                            <option value="SELF_EMPLOYED">Self Employed</option>
+                                            <option value="BUSINESS">Business</option>
+                                            <option value="STUDENT">Student</option>
+                                            <option value="RETIRED">Retired</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label small fw-semibold">Monthly Income (₹)</label>
+                                        <input type="number" class="form-control" id="pIncome" min="0">
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label small fw-semibold">Employer / Business Name</label>
+                                        <input type="text" class="form-control" id="pEmployer">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-navy w-100 mt-3 fw-semibold">
+                                    <i class="bi bi-save me-1"></i> Save Profile Changes
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loan Application History -->
+                <div class="col-lg-7">
+                    <div class="card card-panel">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-clock-history me-2 text-primary"></i>My Loan Application History</span>
+                            <a href="/add-application.html" class="btn btn-sm btn-primary"><i class="bi bi-plus-lg me-1"></i>Apply Now</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th>App #</th>
+                                    <th>Loan Product</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                                </thead>
+                                <tbody id="custAppsBody"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+    const currentUser = DSA.requireAuth(["CUSTOMER", "ADMIN"]);
+    DSA.renderShell("customer-dashboard", "Customer Loan Portal");
+
+    let profileId = currentUser.userId;
+
+    async function loadCustomerPortal() {
+        try {
+            const [stats, profile] = await Promise.all([
+                DSA.api("/api/dashboard/customer"),
+                DSA.api("/api/customers/me")
+            ]);
+            profileId = profile.id;
+
+            document.getElementById("custKpiRow").innerHTML = `
+                <div class="col-sm-4">
+                    <div class="card kpi-card p-3">
+                        <div class="text-muted small fw-semibold">My Total Applications</div>
+                        <div class="fs-3 fw-bold text-navy">${stats.totalApplications}</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="card kpi-card p-3">
+                        <div class="text-muted small fw-semibold">In Progress</div>
+                        <div class="fs-3 fw-bold text-primary">${stats.pendingApplications}</div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="card kpi-card p-3">
+                        <div class="text-muted small fw-semibold">Disbursed / Approved</div>
+                        <div class="fs-3 fw-bold text-success">${stats.approvedApplications + stats.disbursedApplications}</div>
+                    </div>
+                </div>`;
+
+            document.getElementById("pFullName").value = profile.fullName || "";
+            document.getElementById("pEmail").value = profile.email || "";
+            document.getElementById("pPhone").value = profile.phone || "";
+            document.getElementById("pDob").value = profile.dateOfBirth || "";
+            document.getElementById("pIdRef").value = profile.idDocumentRef || "";
+            document.getElementById("pAddress").value = profile.address || "";
+            document.getElementById("pCity").value = profile.city || "";
+            document.getElementById("pState").value = profile.state || "";
+            document.getElementById("pPincode").value = profile.pincode || "";
+            document.getElementById("pEmpType").value = profile.employmentType || "SALARIED";
+            document.getElementById("pIncome").value = profile.monthlyIncome ?? 0;
+            document.getElementById("pEmployer").value = profile.employerName || "";
+
+            const tbody = document.getElementById("custAppsBody");
+            if (!stats.recentApplications || stats.recentApplications.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center py-4 text-muted">No loan applications submitted yet.</td></tr>`;
+                return;
+            }
+            tbody.innerHTML = stats.recentApplications.map(app => `
+                <tr>
+                    <td class="fw-semibold">${DSA.escapeHtml(app.applicationNumber)}<div class="small text-muted">${DSA.formatDate(app.appliedDate)}</div></td>
+                    <td>${DSA.escapeHtml(app.loanProductName)}</td>
+                    <td class="fw-semibold">${DSA.formatCurrency(app.requestedAmount)}</td>
+                    <td>${DSA.statusBadge(app.status)}</td>
+                    <td><a href="/application-details.html?id=${app.id}" class="btn btn-sm btn-outline-primary">Track</a></td>
+                </tr>`).join("");
+        } catch (err) {
+            DSA.showToast(err.message, "danger");
+        }
+    }
+
+    document.getElementById("custProfileForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+            await DSA.api(`/api/customers/${profileId}`, {
+                method: "PUT",
+                body: JSON.stringify({
+                    fullName: document.getElementById("pFullName").value,
+                    email: document.getElementById("pEmail").value,
+                    phone: document.getElementById("pPhone").value,
+                    dateOfBirth: document.getElementById("pDob").value || null,
+                    idDocumentRef: document.getElementById("pIdRef").value,
+                    address: document.getElementById("pAddress").value,
+                    city: document.getElementById("pCity").value,
+                    state: document.getElementById("pState").value,
+                    pincode: document.getElementById("pPincode").value,
+                    employmentType: document.getElementById("pEmpType").value,
+                    monthlyIncome: Number(document.getElementById("pIncome").value || 0),
+                    employerName: document.getElementById("pEmployer").value
+                })
+            });
+            DSA.showToast("Profile updated successfully");
+        } catch (err) {
+            DSA.showToast(err.message, "danger");
+        }
+    });
+
+    loadCustomerPortal();
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loan Products | Direct Agent DSA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="/css/styles.css" rel="stylesheet">
+</head>
+<body>
+<div class="app-shell">
+    <aside class="sidebar" id="sidebarNav"></aside>
+    <div class="main-content">
+        <header class="topbar" id="topbarNav"></header>
+        <main class="page-body">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h4 class="fw-bold mb-0">Bank Loan Product Catalog</h4>
+                    <small class="text-muted">Illustrative loan offerings with interest rates, tenure, processing fees, and eligibility</small>
+                </div>
+                <button class="btn btn-navy d-none" id="addProductBtn" onclick="openCreateModal()">
+                    <i class="bi bi-plus-lg me-1"></i> Add Loan Product
+                </button>
+            </div>
+
+            <div class="row g-3 mb-4" id="productsCardsRow"></div>
+        </main>
+    </div>
+</div>
+
+<!-- Product Modal -->
+<div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="productForm">
+                <div class="modal-header bg-light">
+                    <h5 class="modal-title fw-bold" id="prodModalTitle">Add Loan Product</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="prodId">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Loan Name *</label>
+                            <input type="text" class="form-control" id="lpName" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Category *</label>
+                            <input type="text" class="form-control" id="lpCategory" placeholder="Unsecured / Secured / Auto" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Description *</label>
+                            <textarea class="form-control" id="lpDesc" rows="2" required></textarea>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Min Amount (₹) *</label>
+                            <input type="number" class="form-control" id="lpMinAmt" min="1000" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Max Amount (₹) *</label>
+                            <input type="number" class="form-control" id="lpMaxAmt" min="1000" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-semibold">Interest Rate (% p.a.) *</label>
+                            <input type="number" step="0.05" class="form-control" id="lpRate" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Min Tenure (Mo) *</label>
+                            <input type="number" class="form-control" id="lpMinTen" min="1" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Max Tenure (Mo) *</label>
+                            <input type="number" class="form-control" id="lpMaxTen" min="1" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">Processing Fee (%) *</label>
+                            <input type="number" step="0.05" class="form-control" id="lpFee" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label fw-semibold">DSA Comm (%) *</label>
+                            <input type="number" step="0.05" class="form-control" id="lpComm" value="1.50" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Eligibility Criteria *</label>
+                            <textarea class="form-control" id="lpEligibility" rows="2" required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="lpActive" checked>
+                                <label class="form-check-label fw-semibold" for="lpActive">Active Product</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-navy">Save Product</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/app.js"></script>
+<script>
+    const currentUser = DSA.requireAuth(["ADMIN", "AGENT", "CUSTOMER"]);
+    DSA.renderShell("loan-products", "Loan Products");
+    const productModal = new bootstrap.Modal(document.getElementById("productModal"));
+    let cachedProducts = [];
+
+    if (currentUser.role === "ADMIN") {
+        document.getElementById("addProductBtn").classList.remove("d-none");
+    }
+
+    async function loadProducts() {
+        try {
+            const activeOnly = currentUser.role !== "ADMIN";
+            cachedProducts = await DSA.api(`/api/loan-products?activeOnly=${activeOnly}`);
+            const row = document.getElementById("productsCardsRow");
+            row.innerHTML = cachedProducts.map(p => `
+                <div class="col-md-6 col-xl-4">
+                    <div class="card card-panel h-100 d-flex flex-column">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge bg-primary-subtle text-primary me-1">${DSA.escapeHtml(p.productCode)}</span>
+                                <strong>${DSA.escapeHtml(p.loanName)}</strong>
+                            </div>
+                            <span class="badge ${p.active ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'}">${p.active ? 'Active' : 'Inactive'}</span>
+                        </div>
+                        <div class="card-body flex-grow-1">
+                            <p class="small text-muted mb-3">${DSA.escapeHtml(p.description)}</p>
+                            <div class="row g-2 small mb-3">
+                                <div class="col-6"><strong>Amount:</strong><br>${DSA.formatCurrency(p.minAmount)} - ${DSA.formatCurrency(p.maxAmount)}</div>
+                                <div class="col-6"><strong>Interest Rate:</strong><br><span class="text-primary fw-bold">${p.interestRate}% p.a.</span></div>
+                                <div class="col-6"><strong>Tenure:</strong><br>${p.minTenureMonths} - ${p.maxTenureMonths} months</div>
+                                <div class="col-6"><strong>Processing Fee:</strong><br>${p.processingFeePercent}%</div>
+                            </div>
+                            <div class="p-2 rounded bg-light small">
+                                <strong>Eligibility:</strong> ${DSA.escapeHtml(p.eligibilityCriteria)}
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white d-flex gap-2">
+                            <a href="/add-application.html?productId=${p.id}" class="btn btn-sm btn-navy flex-grow-1">
+                                <i class="bi bi-send me-1"></i>Apply
+                            </a>
+                            ${currentUser.role === "ADMIN" ? `
+                                <button class="btn btn-sm btn-outline-primary" onclick="openEditModal(${p.id})"><i class="bi bi-pencil"></i></button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="deleteProduct(${p.id})"><i class="bi bi-trash"></i></button>
+                            ` : ""}
+                        </div>
+                    </div>
+                </div>`).join("");
+        } catch (err) {
+            DSA.showToast(err.message, "danger");
+        }
+    }
+
+    function openCreateModal() {
+        document.getElementById("prodModalTitle").textContent = "Add Loan Product";
+        document.getElementById("prodId").value = "";
+        document.getElementById("productForm").reset();
+        document.getElementById("lpActive").checked = true;
+        productModal.show();
+    }
+
+    function openEditModal(id) {
+        const p = cachedProducts.find(x => x.id === id);
+        if (!p) return;
+        document.getElementById("prodModalTitle").textContent = "Edit " + p.loanName;
+        document.getElementById("prodId").value = p.id;
+        document.getElementById("lpName").value = p.loanName;
+        document.getElementById("lpCategory").value = p.category;
+        document.getElementById("lpDesc").value = p.description;
+        document.getElementById("lpMinAmt").value = p.minAmount;
+        document.getElementById("lpMaxAmt").value = p.maxAmount;
+        document.getElementById("lpRate").value = p.interestRate;
+        document.getElementById("lpMinTen").value = p.minTenureMonths;
+        document.getElementById("lpMaxTen").value = p.maxTenureMonths;
+        document.getElementById("lpFee").value = p.processingFeePercent;
+        document.getElementById("lpComm").value = p.commissionPercentage;
+        document.getElementById("lpEligibility").value = p.eligibilityCriteria;
+        document.getElementById("lpActive").checked = !!p.active;
+        productModal.show();
+    }
+
+    document.getElementById("productForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const id = document.getElementById("prodId").value;
+        const payload = {
+            loanName: document.getElementById("lpName").value,
+            category: document.getElementById("lpCategory").value,
+            description: document.getElementById("lpDesc").value,
+            minAmount: Number(document.getElementById("lpMinAmt").value),
+            maxAmount: Number(document.getElementById("lpMaxAmt").value),
+            interestRate: Number(document.getElementById("lpRate").value),
+            minTenureMonths: Number(document.getElementById("lpMinTen").value),
+            maxTenureMonths: Number(document.getElementById("lpMaxTen").value),
+            processingFeePercent: Number(document.getElementById("lpFee").value),
+            commissionPercentage: Number(document.getElementById("lpComm").value),
+            eligibilityCriteria: document.getElementById("lpEligibility").value,
+            active: document.getElementById("lpActive").checked
+        };
+        try {
+            if (!id) {
+                await DSA.api("/api/loan-products", { method: "POST", body: JSON.stringify(payload) });
+                DSA.showToast("Loan product created");
+            } else {
+                await DSA.api(`/api/loan-products/${id}`, { method: "PUT", body: JSON.stringify(payload) });
+                DSA.showToast("Loan product updated");
+            }
+            productModal.hide();
+            loadProducts();
+        } catch (err) {
+            DSA.showToast(err.message, "danger");
+        }
+    });
+
+    async function deleteProduct(id) {
+        if (!confirm("Delete this loan product?")) return;
+        try {
+            await DSA.api(`/api/loan-products/${id}`, { method: "DELETE" });
+            DSA.showToast("Loan product deleted");
+            loadProducts();
+        } catch (err) {
+            DSA.showToast(err.message, "danger");
+        }
+    }
+
+    loadProducts();
+</script>
+</body>
+</html>
