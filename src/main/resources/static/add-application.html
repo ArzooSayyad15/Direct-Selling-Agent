@@ -155,7 +155,13 @@
         const prod = products.find(p => String(p.id) === document.getElementById("loanProductId").value);
         const principal = Number(document.getElementById("requestedAmount").value || 0);
         const tenure = Number(document.getElementById("tenureMonths").value || 0);
-        if (!prod || principal <= 0 || tenure <= 0) return;
+        if (!prod || principal <= 0 || tenure <= 0) {
+            document.getElementById("emiPreview").textContent = DSA.formatCurrency(0);
+            document.getElementById("ratePreview").textContent = prod ? prod.interestRate + "% p.a." : "—";
+            document.getElementById("feePreview").textContent = prod ? prod.processingFeePercent + "%" : "—";
+            document.getElementById("totalIntPreview").textContent = DSA.formatCurrency(0);
+            return;
+        }
 
         const r = Number(prod.interestRate) / 1200;
         const factor = Math.pow(1 + r, tenure);

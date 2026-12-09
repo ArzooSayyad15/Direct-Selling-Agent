@@ -31,7 +31,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"Admin@123\",\n  \"role\": \"ADMIN\"\n}"
+              "raw": "{\n  \"identifier\": \"admin\",\n  \"password\": \"<ENTER_PASSWORD>\",\n  \"role\": \"ADMIN\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
           },
@@ -63,7 +63,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"identifier\": \"rohan.agent@directagentdsa.demo\",\n  \"password\": \"Agent@123\",\n  \"role\": \"AGENT\"\n}"
+              "raw": "{\n  \"identifier\": \"rohan.agent@directagentdsa.demo\",\n  \"password\": \"<ENTER_PASSWORD>\",\n  \"role\": \"AGENT\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/api/auth/agent/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "agent", "login"] }
           }
@@ -75,7 +75,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Karan Malhotra\",\n  \"email\": \"karan.agent@directagentdsa.demo\",\n  \"password\": \"Agent@123\",\n  \"phone\": \"9811100099\",\n  \"city\": \"Delhi\",\n  \"state\": \"Delhi\",\n  \"branchName\": \"Connaught Place Branch\"\n}"
+              "raw": "{\n  \"fullName\": \"Karan Malhotra\",\n  \"email\": \"karan.agent@directagentdsa.demo\",\n  \"password\": \"<ENTER_PASSWORD>\",\n  \"phone\": \"9811100099\",\n  \"city\": \"Delhi\",\n  \"state\": \"Delhi\",\n  \"branchName\": \"Connaught Place Branch\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/api/auth/agent/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "agent", "register"] }
           }
@@ -87,7 +87,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Sanya Kapoor\",\n  \"email\": \"sanya.customer@directagentdsa.demo\",\n  \"password\": \"Customer@123\",\n  \"phone\": \"9822200099\",\n  \"employmentType\": \"SALARIED\",\n  \"employerName\": \"FinEdge Labs\",\n  \"monthlyIncome\": 72000,\n  \"city\": \"Pune\"\n}"
+              "raw": "{\n  \"fullName\": \"Sanya Kapoor\",\n  \"email\": \"sanya.customer@directagentdsa.demo\",\n  \"password\": \"<ENTER_PASSWORD>\",\n  \"phone\": \"9822200099\",\n  \"employmentType\": \"SALARIED\",\n  \"employerName\": \"FinEdge Labs\",\n  \"monthlyIncome\": 72000,\n  \"city\": \"Pune\"\n}"
             },
             "url": { "raw": "{{baseUrl}}/api/auth/customer/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "customer", "register"] }
           }
@@ -123,7 +123,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fullName\": \"Vikram Singh\",\n  \"email\": \"vikram.agent@directagentdsa.demo\",\n  \"password\": \"Agent@123\",\n  \"phone\": \"9811100088\",\n  \"city\": \"Jaipur\",\n  \"state\": \"Rajasthan\",\n  \"branchName\": \"MI Road Branch\",\n  \"commissionRate\": 1.65\n}"
+              "raw": "{\n  \"fullName\": \"Vikram Singh\",\n  \"email\": \"vikram.agent@directagentdsa.demo\",\n  \"password\": \"<ENTER_PASSWORD>\",\n  \"phone\": \"9811100088\",\n  \"city\": \"Jaipur\",\n  \"state\": \"Rajasthan\",\n  \"branchName\": \"MI Road Branch\",\n  \"commissionRate\": 1.65\n}"
             },
             "url": { "raw": "{{baseUrl}}/api/agents", "host": ["{{baseUrl}}"], "path": ["api", "agents"] }
           }

@@ -31,16 +31,16 @@
                                 </p>
 
                                 <div class="mb-3">
-                                    <div class="small text-uppercase text-info fw-semibold mb-2">Quick Demo Login (Click to Fill)</div>
+                                    <div class="small text-uppercase text-info fw-semibold mb-2">Quick Demo Accounts (Click to Fill Identifier)</div>
                                     <div class="d-grid gap-2">
-                                        <div class="demo-pill" onclick="fillDemo('ADMIN', 'admin', 'Admin@123')">
-                                            <strong><i class="bi bi-shield-lock me-1"></i> Admin:</strong> <code>admin</code> / <code>Admin@123</code>
+                                        <div class="demo-pill" onclick="fillDemo('ADMIN', 'admin')">
+                                            <strong><i class="bi bi-shield-lock me-1"></i> Admin:</strong> <code>admin</code>
                                         </div>
-                                        <div class="demo-pill" onclick="fillDemo('AGENT', 'rohan.agent@directagentdsa.demo', 'Agent@123')">
-                                            <strong><i class="bi bi-person-badge me-1"></i> Agent:</strong> <code>rohan.agent@directagentdsa.demo</code> / <code>Agent@123</code>
+                                        <div class="demo-pill" onclick="fillDemo('AGENT', 'rohan.agent@directagentdsa.demo')">
+                                            <strong><i class="bi bi-person-badge me-1"></i> Agent:</strong> <code>rohan.agent@directagentdsa.demo</code>
                                         </div>
-                                        <div class="demo-pill" onclick="fillDemo('CUSTOMER', 'aarav.customer@directagentdsa.demo', 'Customer@123')">
-                                            <strong><i class="bi bi-person me-1"></i> Customer:</strong> <code>aarav.customer@directagentdsa.demo</code> / <code>Customer@123</code>
+                                        <div class="demo-pill" onclick="fillDemo('CUSTOMER', 'aarav.customer@directagentdsa.demo')">
+                                            <strong><i class="bi bi-person me-1"></i> Customer:</strong> <code>aarav.customer@directagentdsa.demo</code>
                                         </div>
                                     </div>
                                 </div>
@@ -207,12 +207,14 @@
         el.classList.remove("d-none");
     }
 
-    function fillDemo(role, identifier, password) {
+    function fillDemo(role, identifier) {
         const loginTabBtn = document.querySelector('[data-bs-target="#tabLogin"]');
         bootstrap.Tab.getOrCreateInstance(loginTabBtn).show();
         document.getElementById("loginRole").value = role;
         document.getElementById("loginIdentifier").value = identifier;
-        document.getElementById("loginPassword").value = password;
+        const pwdEl = document.getElementById("loginPassword");
+        pwdEl.value = "";
+        pwdEl.focus();
     }
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {

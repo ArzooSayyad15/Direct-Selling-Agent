@@ -44,12 +44,11 @@ class DirectAgentDsaUnitTests {
     }
 
     @Test
-    void bcryptHashesMatchSqlSeedPasswords() {
+    void bcryptEncoderVerifiesAndRejectsPasswords() {
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        assertTrue(encoder.matches("Admin@123", "$2a$10$eAn3tbX9ECcJjc6uOrVS0OXJFuCAGoC//otLw5yvpuFqKCNgLtl6q"));
-        assertTrue(encoder.matches("Agent@123", "$2a$10$gNmd0UrcMd0nc0m3hFCBn.iLpYQ0uuZMJvztyeR9XU0q3gWHDmkx2"));
-        assertTrue(encoder.matches("Customer@123", "$2a$10$64Rjv2ZI25w9GuLs4M.RYu5z5LlAIu2hE3ck1RxuE5kMW54pwEn26"));
-        assertFalse(encoder.matches("WrongPassword", "$2a$10$eAn3tbX9ECcJjc6uOrVS0OXJFuCAGoC//otLw5yvpuFqKCNgLtl6q"));
+        String hash = encoder.encode("SampleTestPass#2026");
+        assertTrue(encoder.matches("SampleTestPass#2026", hash));
+        assertFalse(encoder.matches("WrongPassword", hash));
     }
 
     @Test

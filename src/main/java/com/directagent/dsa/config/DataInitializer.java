@@ -3,6 +3,7 @@ package com.directagent.dsa.config;
 import com.directagent.dsa.entity.*;
 import com.directagent.dsa.repository.*;
 import com.directagent.dsa.service.LoanApplicationService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -13,6 +14,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * Seeds fictional demonstration records if the database is empty on startup.
@@ -30,6 +32,9 @@ public class DataInitializer implements CommandLineRunner {
     private final CommissionRepository commissionRepository;
     private final PasswordEncoder passwordEncoder;
     private final LoanApplicationService loanApplicationService;
+    private final String seedAdminPassword;
+    private final String seedAgentPassword;
+    private final String seedCustomerPassword;
 
     public DataInitializer(
             AdminRepository adminRepository,
@@ -40,7 +45,10 @@ public class DataInitializer implements CommandLineRunner {
             DocumentRepository documentRepository,
             CommissionRepository commissionRepository,
             PasswordEncoder passwordEncoder,
-            LoanApplicationService loanApplicationService
+            LoanApplicationService loanApplicationService,
+            @Value("${app.seed.admin-password:}") String seedAdminPassword,
+            @Value("${app.seed.agent-password:}") String seedAgentPassword,
+            @Value("${app.seed.customer-password:}") String seedCustomerPassword
     ) {
         this.adminRepository = adminRepository;
         this.agentRepository = agentRepository;
@@ -51,6 +59,9 @@ public class DataInitializer implements CommandLineRunner {
         this.commissionRepository = commissionRepository;
         this.passwordEncoder = passwordEncoder;
         this.loanApplicationService = loanApplicationService;
+        this.seedAdminPassword = seedAdminPassword;
+        this.seedAgentPassword = seedAgentPassword;
+        this.seedCustomerPassword = seedCustomerPassword;
     }
 
     @Override
@@ -65,7 +76,8 @@ public class DataInitializer implements CommandLineRunner {
         admin1.setUsername("admin");
         admin1.setFullName("Vikramaditya Rao");
         admin1.setEmail("admin@directagentdsa.demo");
-        admin1.setPassword(passwordEncoder.encode("Admin@123"));
+        String adminRawPwd = resolveSeedPassword(seedAdminPassword);
+        admin1.setPassword(passwordEncoder.encode(adminRawPwd));
         admin1.setPhone("9800000101");
         admin1.setRole(Role.ADMIN);
         admin1.setActive(true);
@@ -74,7 +86,7 @@ public class DataInitializer implements CommandLineRunner {
         admin2.setUsername("manager");
         admin2.setFullName("Ananya Deshmukh");
         admin2.setEmail("manager@directagentdsa.demo");
-        admin2.setPassword(passwordEncoder.encode("Admin@123"));
+        admin2.setPassword(passwordEncoder.encode(adminRawPwd));
         admin2.setPhone("9800000102");
         admin2.setRole(Role.ADMIN);
         admin2.setActive(true);
@@ -132,7 +144,7 @@ public class DataInitializer implements CommandLineRunner {
         a.setAgentCode(code);
         a.setFullName(name);
         a.setEmail(email);
-        a.setPassword(passwordEncoder.encode("Agent@123"));
+        a.setPassword(passwordEncoder.encode(resolveSeedPassword(seedAgentPassword)));
         a.setPhone(phone);
         a.setCity(city);
         a.setState(state);
@@ -148,7 +160,7 @@ public class DataInitializer implements CommandLineRunner {
         c.setCustomerCode(code);
         c.setFullName(name);
         c.setEmail(email);
-        c.setPassword(passwordEncoder.encode("Customer@123"));
+        c.setPassword(passwordEncoder.encode(resolveSeedPassword(seedCustomerPassword)));
         c.setPhone(phone);
         c.setDateOfBirth(dob);
         c.setAddress(addr);
@@ -227,5 +239,11 @@ public class DataInitializer implements CommandLineRunner {
         c.setCalculatedAt(LocalDateTime.now().minusDays(12));
         c.setPaidAt(paidAt);
         return c;
+    }
+
+    private String resolveSeedPassword(String configuredPassword) {
+        return (configuredPassword != null && !configuredPassword.isBlank())
+                ? configuredPassword
+                : UUID.randomUUID().toString();
     }
 }

@@ -2,10 +2,8 @@
 -- Direct Agent DSA - Bank Loan Service Management System
 -- MySQL 8 Database Schema & Fictional Demonstration Seed Data
 -- ============================================================================
--- Demo Passwords (all BCrypt hashed):
---   Admin accounts   : Admin@123
---   Agent accounts   : Agent@123
---   Customer accounts: Customer@123
+-- Seeded accounts use BCrypt-hashed demonstration passwords.
+-- Request login credentials from the project owner when needed.
 -- NOTE: All data below is strictly fictional for academic demonstration only.
 -- ============================================================================
 
@@ -197,18 +195,18 @@ CREATE TABLE commissions (
 -- SEED DATA (Fictional Demonstration Records Only)
 -- ============================================================================
 
--- Admins (Password: Admin@123)
+-- Admins (BCrypt-hashed passwords)
 INSERT INTO admin (id, username, full_name, email, password, phone, role, active) VALUES
 (1, 'admin', 'Vikramaditya Rao', 'admin@directagentdsa.demo', '$2a$10$eAn3tbX9ECcJjc6uOrVS0OXJFuCAGoC//otLw5yvpuFqKCNgLtl6q', '9800000101', 'ADMIN', TRUE),
 (2, 'manager', 'Ananya Deshmukh', 'manager@directagentdsa.demo', '$2a$10$eAn3tbX9ECcJjc6uOrVS0OXJFuCAGoC//otLw5yvpuFqKCNgLtl6q', '9800000102', 'ADMIN', TRUE);
 
--- Agents (Password: Agent@123)
+-- Agents (BCrypt-hashed passwords)
 INSERT INTO agents (id, agent_code, full_name, email, password, phone, city, state, branch_name, commission_rate, status, role) VALUES
 (1, 'DSA-1001', 'Rohan Kulkarni', 'rohan.agent@directagentdsa.demo', '$2a$10$gNmd0UrcMd0nc0m3hFCBn.iLpYQ0uuZMJvztyeR9XU0q3gWHDmkx2', '9811100001', 'Pune', 'Maharashtra', 'Pune Central Branch', 1.75, 'ACTIVE', 'AGENT'),
 (2, 'DSA-1002', 'Meera Nair', 'meera.agent@directagentdsa.demo', '$2a$10$gNmd0UrcMd0nc0m3hFCBn.iLpYQ0uuZMJvztyeR9XU0q3gWHDmkx2', '9811100002', 'Bengaluru', 'Karnataka', 'Indiranagar Hub', 1.50, 'ACTIVE', 'AGENT'),
 (3, 'DSA-1003', 'Siddharth Verma', 'siddharth.agent@directagentdsa.demo', '$2a$10$gNmd0UrcMd0nc0m3hFCBn.iLpYQ0uuZMJvztyeR9XU0q3gWHDmkx2', '9811100003', 'Mumbai', 'Maharashtra', 'Andheri West Branch', 1.60, 'ACTIVE', 'AGENT');
 
--- Customers (Password: Customer@123)
+-- Customers (BCrypt-hashed passwords)
 INSERT INTO customers (id, customer_code, full_name, email, password, phone, date_of_birth, address, city, state, pincode, id_document_ref, employment_type, employer_name, monthly_income, agent_id, role) VALUES
 (1, 'CUST-1001', 'Aarav Sharma', 'aarav.customer@directagentdsa.demo', '$2a$10$64Rjv2ZI25w9GuLs4M.RYu5z5LlAIu2hE3ck1RxuE5kMW54pwEn26', '9822200001', '1992-05-14', '12 MG Road', 'Pune', 'Maharashtra', '411001', 'DEMO-ID-1001', 'SALARIED', 'BlueSky Tech Pvt Ltd', 85000.00, 1, 'CUSTOMER'),
 (2, 'CUST-1002', 'Priya Iyer', 'priya.customer@directagentdsa.demo', '$2a$10$64Rjv2ZI25w9GuLs4M.RYu5z5LlAIu2hE3ck1RxuE5kMW54pwEn26', '9822200002', '1989-11-20', '44 Residency Road', 'Bengaluru', 'Karnataka', '560025', 'DEMO-ID-1002', 'SALARIED', 'CloudWave Systems', 125000.00, 2, 'CUSTOMER'),

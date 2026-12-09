@@ -147,7 +147,7 @@ public class CustomerService {
         customer.setEmail(email);
         String rawPassword = (request.getPassword() != null && !request.getPassword().isBlank())
                 ? request.getPassword()
-                : "Customer@123";
+                : UUID.randomUUID().toString();
         customer.setPassword(passwordEncoder.encode(rawPassword));
         customer.setPhone(request.getPhone().trim());
         customer.setDateOfBirth(request.getDateOfBirth());

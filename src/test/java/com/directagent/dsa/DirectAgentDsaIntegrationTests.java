@@ -54,7 +54,7 @@ class DirectAgentDsaIntegrationTests {
         admin.setUsername("admin");
         admin.setFullName("Test Admin");
         admin.setEmail("admin@directagentdsa.demo");
-        admin.setPassword(passwordEncoder.encode("Admin@123"));
+        admin.setPassword(passwordEncoder.encode("UnitTestSecret#1"));
         admin.setRole(Role.ADMIN);
         admin.setActive(true);
         adminRepository.save(admin);
@@ -77,7 +77,7 @@ class DirectAgentDsaIntegrationTests {
 
         MvcResult loginRes = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"identifier\":\"admin\",\"password\":\"Admin@123\"}"))
+                        .content("{\"identifier\":\"admin\",\"password\":\"UnitTestSecret#1\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.token").isNotEmpty())
                 .andExpect(jsonPath("$.role").value("ADMIN"))

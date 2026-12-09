@@ -103,14 +103,16 @@ Navigate to:
 
 ---
 
-## Demo Login Credentials (Fictional Data Only)
+## Demo Accounts (Fictional Data Only)
 
-| Role | Identifier / Email | Password |
-|---|---|---|
-| **Admin** | `admin` (or `admin@directagentdsa.demo`) | `Admin@123` |
-| **Admin (Manager)** | `manager` (or `manager@directagentdsa.demo`) | `Admin@123` |
-| **DSA Agent 1** | `rohan.agent@directagentdsa.demo` | `Agent@123` |
-| **DSA Agent 2** | `meera.agent@directagentdsa.demo` | `Agent@123` |
-| **DSA Agent 3** | `siddharth.agent@directagentdsa.demo` | `Agent@123` |
-| **Customer 1** | `aarav.customer@directagentdsa.demo` | `Customer@123` |
-| **Customer 2** | `priya.customer@directagentdsa.demo` | `Customer@123` |
+> **Note:** Demo passwords are stored as BCrypt hashes in `database/direct_agent_dsa.sql` and are intentionally omitted from repository files. Ask the project owner for demo passwords when needed, or register a new Agent / Customer account via the UI.
+
+| Role | Identifier / Email |
+|---|---|
+| **Admin** | `admin` (or `admin@directagentdsa.demo`) |
+| **Admin (Manager)** | `manager` (or `manager@directagentdsa.demo`) |
+| **DSA Agent 1** | `rohan.agent@directagentdsa.demo` |
+| **DSA Agent 2** | `meera.agent@directagentdsa.demo` |
+| **DSA Agent 3** | `siddharth.agent@directagentdsa.demo` |
+| **Customer 1** | `aarav.customer@directagentdsa.demo` |
+| **Customer 2** | `priya.customer@directagentdsa.demo` |
